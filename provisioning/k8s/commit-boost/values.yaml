@@ -4,11 +4,6 @@
 
 replicaCount: 1
 
-image:
-  repository: ghcr.io/commit-boost/pbs
-  pullPolicy: IfNotPresent
-  tag: "v0.2.0"
-
 imagePullSecrets: []
 nameOverride: ""
 fullnameOverride: ""
@@ -42,8 +37,8 @@ securityContext:
 
 service:
   type: ClusterIP
-  port: 18550
-  metrics_port: 10000
+  pbs_port: 18550
+  pbs_metrics_port: 10000
 
 ingress:
   enabled: false
@@ -103,19 +98,27 @@ affinity: {}
 
 serviceMonitor:
   enabled: true
+  additionalLabels: {}
+  namespace: ""
+  namespaceSelector: {}
   scrapeInterval: 30s
+  targetLabels: []
+  metricRelabelings: []
   path: /metrics
-  honorLabels: true
-
 
 commitBoost:
   pbs:
     enable: true
-    config: |-
-      chain = "Holesky"
-
-      [pbs]
-      port = 18550
-
-      [[relays]]
-      url = "https://0xafa4c6985aa049fb79dd37010438cfebeb0f2bd42b115b89dd678dab0670c1de38da0c4e9138c9290a398ecd9a0b3110@boost-relay-holesky.flashbots.net"
+    image:
+      repository: ghcr.io/commit-boost/pbs
+      pullPolicy: IfNotPresent
+      tag: "v0.4.0"
+    config:
+      chain: "Holesky"
+      metrics:
+        server_port: 10000
+        prometheus_config: "/dev/null"
+      pbs:
+        port: 18550
+      relays: []
+      mux: []
